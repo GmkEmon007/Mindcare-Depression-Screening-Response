@@ -137,18 +137,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  // 2. Ripple Micro-Interaction
-  function createRipple(event, button) {
-    const ripple = document.createElement('span');
-    ripple.classList.add('pebble-ripple');
-    const rect = button.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    ripple.style.width = ripple.style.height = `${size}px`;
-    ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
-    ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
-    button.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
-  }
 
   // Synchronize dependent / conditional inputs for E3 (exercise duration) and E8 (condition details)
   function syncConditionalFields() {
@@ -454,8 +442,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Click Handler
         btn.addEventListener('click', (e) => {
-          createRipple(e, btn);
-
           if (!isMulti) {
             buttons.forEach(b => {
               b.classList.remove('active');

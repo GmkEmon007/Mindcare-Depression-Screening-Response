@@ -21,7 +21,7 @@
 
 | Role | Token Name | Hex Code | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Canvas Background** | Airy Porcelain Ivory | `#F8FAF7` | Soothing, bright backdrop with zero clinical glare |
+| **Canvas Background** | Sage gradient | `#EFF5EB` → `#DAE8D5` → `#C3D6BE` | Static background behind the survey |
 | **Card Surface** | Pure Floating White | `#FFFFFF` | Crisp, elevated floating cards for cognitive clarity and breathing room |
 | **Primary Headings & Body** | Deep Midnight Forest Slate | `#152418` | High-contrast, photophobia-friendly, WCAG 2.1 AAA legible typography |
 | **Jewel Accent (CTAs & Active)** | MindCare Healing Emerald | `#2D6A4F` | Dignified jewel tone for selected states, progress, and primary CTAs |
@@ -37,7 +37,6 @@ Mindcare-Depression-Screening-Response/
 ├── index.html        # Complete questionnaire structure with bilingual Bengali & English typography
 ├── style.css         # Clinical sanctuary color system, mobile typography, and animations
 ├── script.js         # Real-time PHQ-9 & MSPSS scoring engine, validation, and submission
-├── animations.js     # Atmospheric botanical particles, 2D/3D breathing orb, and micro-physics
 └── README.md         # Documentation and research protocol overview
 ```
 
