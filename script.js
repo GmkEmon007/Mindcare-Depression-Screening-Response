@@ -274,57 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-
-    // 3. Card A7 (Academic Year & Semester Badges - Both Mandatory)
-    const a7YearBadge = document.getElementById('a7-year-badge');
-    const a7SemBadge = document.getElementById('a7-semester-badge');
-    const a7CardBadge = document.getElementById('a7-card-status-badge');
-    const semesterSelect = document.getElementById('select-semester');
-
-    const yearVal = getSelectedStudyYear();
-    const semVal = semesterSelect?.value?.trim() || state.inputs['select-semester'] || '';
-    const semText = semesterSelect && semesterSelect.selectedIndex > 0
-      ? semesterSelect.options[semesterSelect.selectedIndex].text.split('/')[0].trim()
-      : '';
-
-    // 1. Year Badge Feedback
-    if (a7YearBadge) {
-      if (yearVal) {
-        a7YearBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs transition-all duration-200';
-        a7YearBadge.innerHTML = `<span class="material-symbols-outlined text-[13px] leading-none text-emerald-700">check_circle</span> <span>✓ ${yearVal} (নির্বাচিত)</span>`;
-      } else {
-        a7YearBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 transition-all duration-200';
-        a7YearBadge.innerHTML = `<span class="material-symbols-outlined text-[13px] leading-none text-amber-600">info</span> <span>Required / আবশ্যক</span>`;
-      }
-    }
-
-    // 2. Semester Badge Feedback
-    if (a7SemBadge) {
-      if (semVal) {
-        a7SemBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs transition-all duration-200';
-        a7SemBadge.innerHTML = `<span class="material-symbols-outlined text-[13px] leading-none text-emerald-700">check_circle</span> <span>✓ ${semText || ('Semester ' + semVal)} (নির্বাচিত)</span>`;
-      } else {
-        a7SemBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 transition-all duration-200';
-        a7SemBadge.innerHTML = `<span class="material-symbols-outlined text-[13px] leading-none text-amber-600">info</span> <span>Required / আবশ্যক</span>`;
-      }
-    }
-
-    // 3. Overall Card A7 Status Badge Feedback
-    if (a7CardBadge) {
-      if (yearVal && semVal) {
-        a7CardBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs transition-all duration-200';
-        a7CardBadge.innerHTML = `<span class="material-symbols-outlined text-[13px] leading-none text-emerald-700">check_circle</span> <span>✓ Completed / উভয়টি সম্পন্ন</span>`;
-      } else {
-        let label = 'Both Required / উভয়টি আবশ্যক';
-        if (yearVal && !semVal) {
-          label = 'Semester Missing / সেমিস্টার নির্বাচন করুন';
-        } else if (!yearVal && semVal) {
-          label = 'Year Missing / শিক্ষাবর্ষ নির্বাচন করুন';
-        }
-        a7CardBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 transition-all duration-200';
-        a7CardBadge.innerHTML = `<span class="material-symbols-outlined text-[13px] leading-none text-amber-600">info</span> <span>${label}</span>`;
-      }
-    }
   }
 
   // Auto-Advance & Scroll-Assist Engine
