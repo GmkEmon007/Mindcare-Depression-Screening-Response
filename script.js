@@ -16,15 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const TOTAL_CHECKPOINTS = 54;
 
   const stepModuleIds = ['module-a', 'module-b', 'module-c', 'module-d', 'module-e', 'module-f', 'module-g'];
-  const stepModuleTitles = [
-    'Demographic & Background Information',
-    'PHQ-9 Mental Wellbeing Screening',
-    'Academic Experience & Study Environment',
-    'Future Outlook & AI Sentiment',
-    'Rest, Sleep & Vitality',
-    'Social Support & Connections (MSPSS)',
-    'Living Environment, Earth & Hearth'
-  ];
 
   let state = {
     phq9Scores: {},
@@ -974,7 +965,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const consentCheck = document.getElementById('consent-checkbox');
         if (consentCheck && !consentCheck.checked) {
           const consentParent = consentCheck.closest('.consent-box') || consentCheck.parentElement;
-          showValidationAlert(1, consentParent, 'Consent Required', '⚠️ অনুগ্রহ করে প্রথমে সম্মতি বক্সে টিক দিন (Please agree to voluntary consent first)');
+          showConsentNote(consentCheck);
           goToStep(0, false);
           consentCheck.focus();
           if (consentParent) {
@@ -989,19 +980,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (secEl) {
         const unanswered = getUnansweredCardsInSection(secEl);
         if (unanswered.length > 0) {
-          goToStep(i, false);
-          const first = unanswered[0];
-          first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          first.classList.add('highlight-unanswered');
-          setTimeout(() => first.classList.remove('highlight-unanswered'), 3500);
-
-          const focusable = first.querySelector('input:not([type="checkbox"]), select, .pebble-btn');
-          if (focusable) {
-            setTimeout(() => focusable.focus(), 350);
-          }
-
-          const modTitle = stepModuleTitles[i] || `Section ${secId.replace('module-', '').toUpperCase()}`;
-          showValidationAlert(unanswered.length, first, 'Section Incomplete', `⚠️ অনুগ্রহ করে প্রথমে ${modTitle} এর সকল প্রশ্নের উত্তর সম্পন্ন করুন (${unanswered.length}টি প্রশ্ন বাকি)`);
+          showReviewNote(unanswered);
           return false;
         }
       }
@@ -1844,7 +1823,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.classList.remove('flex');
       }
       const consentParent = consentCheck.closest('.consent-box') || consentCheck.parentElement;
-      showValidationAlert(1, consentParent, 'Consent Required', 'অনুগ্রহ করে প্রথমে সম্মতি বক্সে টিক দিন (Please agree to voluntary consent first)');
+      showConsentNote(consentCheck);
       consentCheck.focus();
       if (consentParent) {
         consentParent.classList.add('ring-2', 'ring-red-400', 'p-1', 'rounded-lg');
@@ -1862,59 +1841,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
-      const remainingCount = unansweredCards.length;
-      const firstUnanswered = unansweredCards[0];
-
-      // Custom context alert for Question A7
-      if (firstUnanswered.querySelector('[data-question="a7_year"]')) {
-        const yearVal = getSelectedStudyYear();
-        const semSelect = firstUnanswered.querySelector('#select-semester');
-        const semVal = semSelect?.value?.trim();
-        let customA7Msg = '';
-        if (!yearVal && !semVal) {
-          customA7Msg = 'A7 requires both Academic Year & Semester. Both are mandatory. (A7-এ শিক্ষাবর্ষ ও সেমিস্টার উভয়টি পূরণ করা বাধ্যতামূলক)';
-        } else if (!yearVal) {
-          customA7Msg = 'Please select your Academic Year in Question A7. (A7-এ আপনার শিক্ষাবর্ষ নির্বাচন করা বাধ্যতামূলক)';
-        } else if (!semVal) {
-          customA7Msg = 'Please select your Semester in Question A7. (A7-এ আপনার সেমিস্টার নির্বাচন করা বাধ্যতামূলক)';
-        }
-        showValidationAlert(remainingCount, firstUnanswered, 'A7 Mandatory Missing', customA7Msg);
-      } else {
-        showValidationAlert(remainingCount, firstUnanswered);
-      }
-      
-      const parentModule = firstUnanswered.closest('section');
-      if (parentModule) {
-        const modId = parentModule.getAttribute('id');
-        const targetStepIdx = stepModuleIds.indexOf(modId);
-        if (targetStepIdx !== -1) {
-          goToStep(targetStepIdx, false);
-        }
-      }
-      firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      firstUnanswered.classList.add('highlight-unanswered');
-      setTimeout(() => firstUnanswered.classList.remove('highlight-unanswered'), 3500);
-
-      let focusable;
-      if (firstUnanswered.querySelector('[data-question="a7_year"]')) {
-        const yearVal = getSelectedStudyYear();
-        const semSelect = firstUnanswered.querySelector('#select-semester');
-        if (!yearVal) {
-          focusable = firstUnanswered.querySelector('[data-question="a7_year"] .pebble-btn');
-        } else if (semSelect && !semSelect.value.trim()) {
-          focusable = semSelect;
-        }
-      } else if (firstUnanswered.querySelector('[data-question="e3"] .pebble-btn.active')) {
-        focusable = firstUnanswered.querySelector('#input-exercise-min:not([disabled])');
-      } else if (firstUnanswered.querySelector('[data-question="e8"] .pebble-btn.active')) {
-        focusable = firstUnanswered.querySelector('#input-e8-condition:not([disabled])');
-      }
-      if (!focusable) {
-        focusable = firstUnanswered.querySelector('input:not([type="checkbox"]):not([type="hidden"]):not([disabled]), select:not([disabled]), .pebble-btn');
-      }
-      if (focusable) {
-        setTimeout(() => focusable.focus(), 400);
-      }
+      showReviewNote(unansweredCards);
       return;
     }
 
@@ -1923,26 +1850,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const semRaw = document.getElementById('select-semester')?.value?.trim() || state.inputs['select-semester'] || '';
     if (!studyYearVal || !semRaw) {
       const a7Card = document.getElementById('card-a7') || document.querySelector('[data-question="a7_year"]')?.closest('.question-card');
-      if (a7Card) {
-        a7Card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        a7Card.classList.add('highlight-unanswered');
-        setTimeout(() => a7Card.classList.remove('highlight-unanswered'), 3500);
-
-        let missingText = '';
-        let targetEl = null;
-        if (!studyYearVal && !semRaw) {
-          missingText = 'Both Academic Year and Semester are mandatory in Question A7 before submitting. (A7-এ শিক্ষাবর্ষ ও সেমিস্টার উভয়টি আবশ্যক)';
-          targetEl = a7Card.querySelector('.pebble-btn');
-        } else if (!studyYearVal) {
-          missingText = 'Please select your Academic Year in Question A7. (A7-এ শিক্ষাবর্ষ নির্বাচন করা আবশ্যক)';
-          targetEl = a7Card.querySelector('.pebble-btn');
-        } else {
-          missingText = 'Please select your Semester in Question A7. (A7-এ সেমিস্টার নির্বাচন করা আবশ্যক)';
-          targetEl = a7Card.querySelector('#select-semester');
-        }
-        if (targetEl) setTimeout(() => targetEl.focus(), 350);
-        showValidationAlert(1, a7Card, 'A7 Mandatory Missing / আবশ্যক', missingText);
-      }
+      if (a7Card) showReviewNote([a7Card]);
       return;
     }
 
@@ -2048,7 +1956,7 @@ document.addEventListener('DOMContentLoaded', () => {
       reviewBtn.addEventListener('click', () => {
         if (consentCheck && !consentCheck.checked) {
           const consentParent = consentCheck.closest('.consent-box') || consentCheck.parentElement;
-          showValidationAlert(1, consentParent, 'Consent Required', 'অনুগ্রহ করে প্রথমে সম্মতি বক্সে টিক দিন (Please agree to consent first)');
+          showConsentNote(consentCheck);
           consentCheck.focus();
           if (consentParent) {
             consentParent.classList.add('ring-2', 'ring-red-400', 'p-1', 'rounded-lg');
@@ -2195,147 +2103,100 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3200);
   }
 
-  // 14b. Mobile-Optimized Stretched Validation Alert Banner
-  function showValidationAlert(remainingCount, firstUnansweredCard, customTitle, customMessage) {
-    let alertEl = document.getElementById('zen-validation-alert');
-    if (!alertEl) {
-      alertEl = document.createElement('div');
-      alertEl.id = 'zen-validation-alert';
-      alertEl.setAttribute('role', 'alert');
-      alertEl.setAttribute('aria-live', 'assertive');
-      alertEl.className = 'fixed bottom-3 sm:bottom-6 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-xl z-50 transition-all duration-300 transform translate-y-8 opacity-0 pointer-events-none';
-      document.body.appendChild(alertEl);
-    }
+  // Non-modal paper reminder. Keep the actual question available for editing.
+  const reviewNote = document.getElementById('review-note');
+  const reviewItems = reviewNote.querySelector('.review-items');
+  let reviewTimer;
 
-    // Determine target module / section name
-    let sectionInfo = '';
-    if (firstUnansweredCard) {
-      const parentSec = firstUnansweredCard.closest('section');
-      if (parentSec) {
-        const secId = parentSec.getAttribute('id');
-        const idx = stepModuleIds.indexOf(secId);
-        if (idx !== -1 && stepModuleTitles[idx]) {
-          sectionInfo = stepModuleTitles[idx];
-        }
-      }
-    }
-
-    const titleText = customTitle || 'Incomplete Questionnaire';
-    const countBadge = remainingCount > 1 
-      ? `${remainingCount} Remaining / ${remainingCount}টি বাকি`
-      : '1 Item Missing / ১টি বাকি';
-    const helperMsg = customMessage || (
-      sectionInfo 
-        ? `অনুগ্রহ করে জমা দেওয়ার আগে সকল প্রশ্নের উত্তর সম্পন্ন করুন (পরবর্তী: ${sectionInfo})`
-        : 'অনুগ্রহ করে জমা দেওয়ার আগে সকল ৫৪টি প্রশ্নের উত্তর সম্পন্ন করুন।'
-    );
-
-    alertEl.innerHTML = `
-      <div class="w-full bg-[#152418] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_20px_50px_-8px_rgba(21,36,24,0.75)] border-2 border-[#2D6A4F] flex flex-col gap-3">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-2.5 sm:gap-3">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#2D6A4F]/30 text-[#E29578] flex items-center justify-center shrink-0 border border-[#2D6A4F]">
-              <span class="material-symbols-outlined text-xl sm:text-2xl">assignment_late</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h4 class="text-sm font-bold tracking-tight text-white">${titleText}</h4>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E29578] text-[#152418]">
-                  ${countBadge}
-                </span>
-              </div>
-              <p class="text-xs text-[#C8DCCF] font-bengali mt-0.5 leading-snug">
-                ${helperMsg}
-              </p>
-            </div>
-          </div>
-          <button type="button" id="zen-alert-close-btn" class="text-[#A3B899] hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0" aria-label="Dismiss alert">
-            <span class="material-symbols-outlined text-lg sm:text-xl">close</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 pt-1 border-t border-white/10">
-          <button type="button" id="zen-alert-jump-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#2D6A4F] to-[#1F4D36] hover:from-[#357a5b] hover:to-[#255b40] text-white text-xs sm:text-sm font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-            <span class="material-symbols-outlined text-base">my_location</span>
-            <span>Jump to Question / অনুত্তরিত প্রশ্নে যান</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </button>
-        </div>
-      </div>
-    `;
-
-    // Mobile tactile vibration
-    try {
-      if (navigator.vibrate) navigator.vibrate([40, 50, 40]);
-    } catch (_) {}
-
-    // Reveal alert with smooth transition
-    alertEl.classList.remove('translate-y-8', 'opacity-0', 'pointer-events-none');
-    alertEl.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
-
-    // Close button handler
-    const closeBtn = alertEl.querySelector('#zen-alert-close-btn');
-    if (closeBtn) {
-      closeBtn.onclick = () => hideValidationAlert();
-    }
-
-    // Jump button handler
-    const jumpBtn = alertEl.querySelector('#zen-alert-jump-btn');
-    if (jumpBtn) {
-      jumpBtn.onclick = () => {
-        hideValidationAlert();
-        if (firstUnansweredCard) {
-          const parentModule = firstUnansweredCard.closest('section');
-          if (parentModule) {
-            const modId = parentModule.getAttribute('id');
-            const targetStepIdx = stepModuleIds.indexOf(modId);
-            if (targetStepIdx !== -1) {
-              goToStep(targetStepIdx, false);
-            }
-          }
-          firstUnansweredCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          firstUnansweredCard.classList.add('highlight-unanswered');
-          setTimeout(() => firstUnansweredCard.classList.remove('highlight-unanswered'), 3500);
-
-          let focusable;
-          if (firstUnansweredCard.querySelector('[data-question="a7_year"]')) {
-            const yearVal = getSelectedStudyYear();
-            const semSelect = firstUnansweredCard.querySelector('#select-semester');
-            if (!yearVal) {
-              focusable = firstUnansweredCard.querySelector('[data-question="a7_year"] .pebble-btn');
-            } else if (semSelect && !semSelect.value.trim()) {
-              focusable = semSelect;
-            }
-          } else if (firstUnansweredCard.querySelector('[data-question="e3"] .pebble-btn.active')) {
-            focusable = firstUnansweredCard.querySelector('#input-exercise-min:not([disabled])');
-          } else if (firstUnansweredCard.querySelector('[data-question="e8"] .pebble-btn.active')) {
-            focusable = firstUnansweredCard.querySelector('#input-e8-condition:not([disabled])');
-          }
-          if (!focusable) {
-            focusable = firstUnansweredCard.querySelector('input:not([type="checkbox"]):not([type="hidden"]):not([disabled]), select:not([disabled]), .pebble-btn');
-          }
-          if (focusable) {
-            setTimeout(() => focusable.focus(), 350);
-          }
-        } else {
-          jumpToNextUnanswered();
-        }
-      };
-    }
-
-    // Auto-dismiss after 8 seconds
-    if (window._validationAlertTimer) clearTimeout(window._validationAlertTimer);
-    window._validationAlertTimer = setTimeout(() => {
-      hideValidationAlert();
-    }, 8000);
+  function dismissReview() {
+    clearTimeout(reviewTimer);
+    reviewNote.hidden = true;
   }
 
-  function hideValidationAlert() {
-    const alertEl = document.getElementById('zen-validation-alert');
-    if (alertEl) {
-      alertEl.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
-      alertEl.classList.add('translate-y-8', 'opacity-0', 'pointer-events-none');
+  function displayReview(tab, heading, translation) {
+    clearTimeout(autoAdvanceTimer);
+    clearTimeout(reviewTimer);
+    reviewNote.querySelector('.review-tab').textContent = tab;
+    reviewNote.querySelector('h3').textContent = heading;
+    reviewNote.querySelector('p').textContent = translation;
+    reviewNote.hidden = false;
+    reviewTimer = setTimeout(() => {
+      if (!reviewNote.contains(document.activeElement)) dismissReview();
+    }, 10000);
+  }
+
+  function showConsentNote(checkbox) {
+    reviewItems.replaceChildren();
+    displayReview('Section A', 'Review the consent statement', 'অংশগ্রহণের আগে সম্মতিপত্রটি পড়ুন।');
+    checkbox.scrollIntoView({ block: 'center' });
+  }
+
+  function visitMissing(card) {
+    const index = stepModuleIds.indexOf(card.closest('section')?.id);
+    if (index >= 0) goToStep(index, false);
+
+    const fields = Array.from(card.querySelectorAll('input:not([type="hidden"]):enabled, select:enabled'));
+    const year = card.querySelector('[data-question="a7_year"]');
+    let target = fields.find(field => !field.value.trim() || !field.validity.valid);
+    if (year && !getSelectedStudyYear()) target = year.querySelector('button');
+    if (!target) target = card.querySelector('.pebble-btn') || fields[0];
+
+    // Keep the phone keyboard closed until the student taps the highlighted field.
+    if (target?.matches('input, select') && window.matchMedia('(pointer: coarse)').matches) {
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+    } else {
+      target?.focus({ preventScroll: true });
     }
+    clearTimeout(autoAdvanceTimer);
+    const destination = card.offsetHeight > window.innerHeight * 0.55 && target ? target : card;
+    destination.scrollIntoView({
+      block: destination === card ? 'start' : 'center',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+    card.classList.add('card-focus-assist');
+    setTimeout(() => card.classList.remove('card-focus-assist'), 2200);
+  }
+
+  function showReviewNote(cards) {
+    const first = cards[0];
+    const section = first.closest('section');
+    const singleSection = cards.every(card => card.closest('section') === section);
+    const tab = singleSection ? 'Section ' + section.id.slice(-1).toUpperCase() : 'Survey';
+    const count = cards.length;
+    reviewItems.replaceChildren();
+    for (const card of cards) {
+      const prompt = card.textContent.replace(/\s+/g, ' ').match(/\b([A-G]\d+)\.\s*([^()\u0980-\u09ff]+)/);
+      const code = prompt?.[1] || '';
+      const text = code === 'A7' ? 'Year & semester' : prompt?.[2].trim() || 'Question';
+      const row = document.createElement('button');
+      row.type = 'button';
+      const number = document.createElement('strong');
+      number.textContent = code;
+      const label = document.createElement('span');
+      label.textContent = text;
+      row.append(number, label);
+      row.addEventListener('click', () => {
+        dismissReview();
+        visitMissing(card);
+      });
+      reviewItems.append(row);
+    }
+    visitMissing(first);
+    displayReview(tab, `${count} ${count === 1 ? 'question' : 'questions'} left`,
+      count.toLocaleString('bn-BD') + 'টি প্রশ্ন বাকি');
+    reviewItems.scrollTop = 0;
+  }
+
+  reviewNote.querySelector('.review-close').addEventListener('click', dismissReview);
+  reviewNote.addEventListener('pointerdown', () => clearTimeout(reviewTimer));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') dismissReview();
+  });
+  for (const eventName of ['pointerdown', 'input', 'change']) {
+    document.addEventListener(eventName, event => {
+      if (!reviewNote.hidden && !reviewNote.contains(event.target)) dismissReview();
+    }, true);
   }
 
   // 15. Bind Event Handlers
@@ -2395,8 +2256,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setupStepNavigation() {
     // Waypoint links in Garden Navbar
-    document.querySelectorAll('.waypoint-link, .mobile-waypoint-link').forEach(link => {
+    document.querySelectorAll('.waypoint-link').forEach(link => {
       link.addEventListener('click', (e) => {
+        e.preventDefault();
         const modKey = link.getAttribute('data-module');
         if (modKey) {
           const modId = `module-${modKey}`;
@@ -2428,7 +2290,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const consentCheck = document.getElementById('consent-checkbox');
           if (consentCheck && !consentCheck.checked) {
             const consentParent = consentCheck.closest('.consent-box') || consentCheck.parentElement;
-            showValidationAlert(1, consentParent, 'Consent Required', '⚠️ অনুগ্রহ করে সম্মতি বক্সে টিক দিন (Please agree to voluntary consent to proceed)');
+            showConsentNote(consentCheck);
             consentCheck.focus();
             if (consentParent) {
               consentParent.classList.add('ring-2', 'ring-red-500', 'p-2', 'rounded-xl');
@@ -2443,17 +2305,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentSec) {
           const unanswered = getUnansweredCardsInSection(currentSec);
           if (unanswered.length > 0) {
-            const firstUnanswered = unanswered[0];
-            firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            firstUnanswered.classList.add('highlight-unanswered');
-            setTimeout(() => firstUnanswered.classList.remove('highlight-unanswered'), 3500);
-
-            const focusable = firstUnanswered.querySelector('input:not([type="checkbox"]), select, .pebble-btn');
-            if (focusable) {
-              setTimeout(() => focusable.focus(), 350);
-            }
-
-            showValidationAlert(unanswered.length, firstUnanswered, 'Section Incomplete', `⚠️ পরবর্তী সেকশনে যাওয়ার আগে এই সেকশনের সকল প্রশ্নের উত্তর দিন (${unanswered.length}টি প্রশ্ন বাকি)`);
+            showReviewNote(unanswered);
             return;
           }
         }

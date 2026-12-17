@@ -57,7 +57,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=3.6.2">
+  <link rel="stylesheet" href="style.css?v=3.6.3">
 </head>
 
 <body class="text-[#152418] antialiased selection:bg-[#EAF2EC] selection:text-[#152418] min-h-screen relative flex flex-col items-center">
@@ -2648,7 +2648,7 @@
 
   <!-- External Script -->
   <!-- Main Application Script -->
-  <script src="script.js?v=3.6.2"></script>
+  <script src="script.js?v=3.6.3"></script>
 
   <!-- About Modal -->
   <div id="about-modal" class="fixed inset-0 z-50 bg-[#152418]/60 backdrop-blur-xs hidden items-center justify-center p-4">
@@ -2854,6 +2854,18 @@
   </div>
 
   <!-- ============================================== -->
+  <aside id="review-note" class="no-print" hidden aria-labelledby="review-title">
+    <div class="review-tab"></div>
+    <div class="review-paper">
+      <button type="button" class="review-close" aria-label="Dismiss reminder">×</button>
+      <div role="status" aria-atomic="true">
+        <h3 id="review-title"></h3>
+        <p class="font-bengali" lang="bn"></p>
+      </div>
+      <div class="review-items"></div>
+    </div>
+  </aside>
+
   <!-- Survey progress -->
   <button type="button" id="study-progress" class="no-print"
     aria-label="0 of 54 answered. Go to the first unanswered question.">

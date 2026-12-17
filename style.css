@@ -859,8 +859,9 @@ header#hero-banner .w-9 {
   box-shadow: 0 1px 2px #46301133, 0 5px 9px #392a1840;
   transform: rotate(-3deg);
 }
-.study-sheet::before {
+.study-sheet::before, .review-paper::before {
   content: "";
+  pointer-events: none;
   position: absolute;
   inset: 0;
   opacity: .13;
@@ -878,6 +879,88 @@ header#hero-banner .w-9 {
     bottom: calc(17px + env(safe-area-inset-bottom, 0px));
   }
   body:has(input[type="number"]:focus, input[type="text"]:focus, textarea:focus) #study-progress { visibility: hidden; }
+}
+
+/* Unanswered questions share the progress counter's paper stock. */
+#review-note {
+  position: fixed;
+  z-index: 46;
+  inset-inline: 0;
+  margin-inline: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: min(360px, calc(100% - 36px));
+  color: #153e2b;
+  font-family: Fraunces, Georgia, serif;
+}
+#review-note:not([hidden]) ~ #study-progress { visibility: hidden; }
+#review-note::before, #review-note::after {
+  content: "";
+  position: absolute;
+  inset: 12px 5px 0;
+  background: #c6d8b8;
+  transform: rotate(3deg);
+  box-shadow: 0 2px 7px #2c392229;
+  border-radius: 7px;
+  z-index: -2;
+}
+#review-note::after {
+  background: #f6e9d2;
+  transform: rotate(-3deg);
+  z-index: -1;
+}
+.review-tab {
+  width: fit-content;
+  margin-left: 18px;
+  background: #18452e;
+  color: #fff9ed;
+  padding: 5px 21px;
+  border-radius: 12px 12px 0 0;
+  font-size: 15px;
+}
+.review-paper {
+  position: relative;
+  background: linear-gradient(135deg, #fffbf1, #f8efdc);
+  border-radius: 9px;
+  padding: 12px 18px 10px;
+  box-shadow: 0 5px 15px #42382333, inset 0 1px #fff;
+}
+#review-title { font-size: 23px; line-height: 1.25; padding-right: 32px; }
+.review-paper p { font-size: 15px; margin: 2px 0 6px; }
+.review-close {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  font: 24px sans-serif;
+}
+.review-items {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(180px, 22vh);
+  max-height: clamp(46px, 38dvh - 115px, 180px);
+}
+.review-items button {
+  display: grid;
+  grid-template-columns: 36px 1fr 20px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  text-align: left;
+  border-top: 1px solid #bdc7b5;
+  color: #242b22;
+  font-size: 16px;
+}
+.review-items button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.review-items button::after { content: "↗"; font-family: sans-serif; }
+.review-items strong, .review-items button::after { color: #306045; }
+.review-items button:is(:hover,:focus-visible) { background: #dae6ce; outline-offset: -2px; }
+@media (max-height: 500px) {
+  .review-paper { padding-block: 4px; }
+  #review-title { font-size: 17px; }
+  .review-paper p { font-size: 13px; margin: 0; }
+  .review-tab { padding-block: 2px; }
 }
 
 /* Card Auto-Advance Subtle Focus Highlight */
