@@ -999,13 +999,14 @@ header#hero-banner .w-9 {
 
 /* Desktop section navigation. Leave the mobile drawer unchanged. */
 @media (min-width: 768px) {
-  #garden-nav { gap: 14px; border-radius: 18px !important; }
+  #garden-nav { gap: 24px; border-radius: 18px !important; }
   #garden-nav .survey-links {
-    flex: 1; min-width: 0; gap: 2px; justify-content: space-evenly;
+    flex: 0 1 auto; min-width: 0; margin-left: auto;
+    gap: clamp(4px, .55vw, 9px); justify-content: flex-end;
     flex-wrap: wrap; padding: 3px; border-radius: 13px; background: #f1f5ef;
   }
   #garden-nav .waypoint-link {
-    flex: 1 0 auto; justify-content: center; gap: 4px; padding: 0 6px;
+    flex: 0 0 auto; justify-content: center; gap: 4px; padding: 0 clamp(7px, .85vw, 13px);
     border: 0 !important; border-radius: 10px; box-shadow: none !important;
     font-size: 12px;
   }
@@ -1015,7 +1016,7 @@ header#hero-banner .w-9 {
 }
 @media (min-width: 768px) and (max-width: 1030px) {
   #garden-nav { flex-direction: column; gap: 4px; }
-  #garden-nav .survey-links { width: 100%; }
+  #garden-nav .survey-links { max-width: 100%; margin-inline: auto; justify-content: center; }
   #garden-nav .waypoint-link { font-size: 11px; padding: 0 3px; }
 }
 #page-footer :is(button,a) { text-align: left; min-height: 42px; }

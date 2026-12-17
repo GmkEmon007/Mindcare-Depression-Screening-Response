@@ -730,7 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'b', name: 'PHQ-9', shortName: 'PHQ-9' },
     { id: 'c', name: 'Academic', shortName: 'Academic' },
     { id: 'd', name: 'Future & AI', shortName: 'Future & AI' },
-    { id: 'e', name: 'Rest & Vitality', shortName: 'Rest & Vitality' },
+    { id: 'e', name: 'Health & Lifestyle', shortName: 'Health & Lifestyle' },
     { id: 'f', name: 'Social Support', shortName: 'Social Support' },
     { id: 'g', name: 'Earth & Hearth', shortName: 'Earth & Hearth' }
   ];
@@ -1039,6 +1039,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let ticking = false;
     let isNavScrolled = false;
+    let visibleSection = currentTrackedSectionId;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const updateNavElevation = () => {
       if (!gardenNav) return;
@@ -1068,6 +1070,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
           });
 
+          // Animate on arrival, even when a nav click selected the tab before scrolling.
+          if (detectedSectionId && detectedSectionId !== visibleSection) {
+            visibleSection = detectedSectionId;
+            if (!reducedMotion.matches) {
+              document.querySelector('#' + visibleSection + ' h2')?.animate?.([
+                { opacity: 0.5, transform: 'translateY(8px)' },
+                { opacity: 1, transform: 'translateY(0)' }
+              ], { duration: 320, easing: 'ease-out' });
+            }
+          }
           if (detectedSectionId && detectedSectionId !== currentTrackedSectionId) {
             updateNavigationModules(detectedSectionId);
           }
@@ -2202,8 +2214,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (shouldScroll) {
       const targetSec = document.getElementById(stepModuleIds[currentStepIndex]);
       if (targetSec) {
-        const topOffset = targetSec.getBoundingClientRect().top + window.pageYOffset - 80;
-        window.scrollTo({ top: topOffset, behavior: 'smooth' });
+        const nav = document.getElementById('garden-nav');
+        const offset = Math.max(80, nav.offsetHeight + parseFloat(getComputedStyle(nav).top) + 12);
+        const top = targetSec.getBoundingClientRect().top + window.scrollY - offset;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
       }
     }
   }
