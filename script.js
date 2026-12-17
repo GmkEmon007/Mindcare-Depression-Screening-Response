@@ -667,7 +667,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalScore = document.getElementById('modal-phq-score');
     const modalSeverity = document.getElementById('modal-phq-severity');
     const modalBar = document.getElementById('modal-phq-bar');
-    if (modalScore) modalScore.textContent = `${total} / 27`;
+    if (modalScore) modalScore.textContent = total;
     if (modalSeverity) modalSeverity.textContent = severity;
     if (modalBar) {
       const pct = Math.min(100, Math.round((total / 27) * 100));
@@ -1690,87 +1690,59 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Track research submission status across lifecycle
-  let hasSubmitted = false;
+  const byId = id => document.getElementById(id);
+  let sentResponse = null;
+  let reviewJSON = '';
+  let draftToken = '';
+  const answerKey = () => JSON.stringify([state.inputs, state.likertScores, state.phq9Scores]);
 
-  // Open Mindful Reflection Modal
-  function openReflectionModal(isFromSubmit = false) {
-    const modal = document.getElementById('reflection-modal');
-    if (!modal) return;
+  function researchToken() {
+    return 'VU-' + Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, '0')).join('');
+  }
 
-    // Check or generate token
-    const tokenEl = document.getElementById('modal-crypto-token');
-    if (tokenEl && (!tokenEl.textContent || tokenEl.textContent === 'VU-7a8b9c0d')) {
-      const token = 'VU-' + Array.from(crypto.getRandomValues(new Uint8Array(8)))
-        .map(b => b.toString(16).padStart(2, '0')).join('');
-      tokenEl.textContent = token;
-    }
-    const currentToken = tokenEl ? tokenEl.textContent.trim() : '';
+  function openReflectionModal() {
+    const modal = byId('reflection-modal');
+    const sent = sentResponse?.key === answerKey() ? sentResponse : null;
+    const remaining = getUnansweredCards().length;
+    const token = sent ? sent.token : (draftToken ||= researchToken());
+    byId('modal-crypto-token').textContent = token;
+    byId('modal-title').textContent = sent ? 'Thank you' : 'Review & Reflection';
+    byId('modal-subtitle-text').textContent = sent
+      ? 'আপনার উত্তর পাঠানো হয়েছে। আপনার গবেষণা টোকেনটি সংরক্ষণ করুন।'
+      : 'এটি আপনার উত্তরের খসড়া। এখনও জমা দেওয়া হয়নি।';
+    byId('modal-submission-banner').classList.toggle('sent', Boolean(sent));
+    byId('review-status').textContent = sent ? 'Response sent' : 'Draft preview';
+    byId('review-count').textContent = sent ? 'Receipt unconfirmed' : remaining
+      ? remaining + (remaining === 1 ? ' question left' : ' questions left') : 'Ready to submit';
+    byId('modal-submit-btn').disabled = Boolean(sent) || isSubmitting;
+    byId('modal-submit-btn').textContent = sent ? 'Sent' : 'Submit';
 
     updatePhq9Score();
     calculateMspssBreakdown();
-
-    // Update modal header & status banner dynamically
-    const modalTitle = document.getElementById('modal-title');
-    const modalSubTitle = document.getElementById('modal-subtitle-text');
-    const modalStatusBanner = document.getElementById('modal-submission-banner');
-    const modalSubmitBtn = document.getElementById('modal-submit-btn');
-    const modalSubmitBtnText = document.getElementById('modal-submit-btn-text');
-
-    if (hasSubmitted) {
-      if (modalTitle) modalTitle.textContent = 'Thank you';
-      if (modalSubTitle) {
-        modalSubTitle.textContent = 'আপনার মূল্যবান মতামতের জন্য আন্তরিক ধন্যবাদ। আপনার প্রতিক্রিয়া সফলভাবে ক্লাউড ডেটাবেজে সংরক্ষিত হয়েছে।';
-      }
-      if (modalStatusBanner) {
-        modalStatusBanner.className = 'rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-xs bg-[#EAF2EC] border border-[#C8DCCF] text-[#152418] transition-all';
-        modalStatusBanner.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-[#2D6A4F] text-white flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">check_circle</span>
-            </span>
-            <div>
-              <span class="font-bold text-[#2D6A4F] block text-xs">Response Successfully Saved to Google Sheet</span>
-              <span class="text-[11px] text-[#3A4F3F]">Anonymous Research Token: <code class="font-mono font-bold">${currentToken}</code></span>
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#2D6A4F] text-white shrink-0">Saved ✓</span>
-        `;
-      }
-      if (modalSubmitBtn) {
-        modalSubmitBtn.classList.add('hidden');
-      }
-    } else {
-      if (modalTitle) modalTitle.textContent = 'Review & Reflection';
-      if (modalSubTitle) {
-        modalSubTitle.textContent = 'নিচে আপনার মানসিক সুস্থতার খসড়া প্রতিফলন দেওয়া হলো। ডেটাবেজে জমা দিতে "Submit to Google Sheets" বোতামে চাপুন।';
-      }
-      if (modalStatusBanner) {
-        const remaining = getUnansweredCards().length;
-        modalStatusBanner.className = 'rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-xs bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] transition-all';
-        modalStatusBanner.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-lg">info</span>
-            </span>
-            <div>
-              <span class="font-bold text-[#B45309] block text-xs">Draft Preview Mode — Not Yet Saved to Google Sheets</span>
-              <span class="text-[11px] text-[#78350F]">${remaining > 0 ? `⚠️ ${remaining} question(s) still remaining to complete` : 'All 54 questions completed — ready to submit'}</span>
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F59E0B] text-white shrink-0">Draft Only</span>
-        `;
-      }
-      if (modalSubmitBtn) {
-        modalSubmitBtn.classList.remove('hidden');
-        if (modalSubmitBtnText) modalSubmitBtnText.textContent = 'Submit to Google Sheets Now';
-      }
+    // Do not present a partially filled scale as a completed screening.
+    for (const [section, scale] of [['b', 'phq'], ['f', 'mspss']]) {
+      const missing = getUnansweredCardsInSection(byId('module-' + section)).length;
+      const value = byId('modal-' + scale + '-score');
+      const article = value.closest('article');
+      article.classList.toggle('incomplete', missing > 0);
+      if (missing) value.textContent = '—';
     }
-
+    reviewJSON = sent?.json || snapshotJSON(token);
+    byId('review-json').open = false;
+    byId('json-preview').textContent = reviewJSON;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    modal.querySelector('.reflection-panel').scrollTop = 0;
+    byId('close-modal').focus({preventScroll: true});
   }
 
-  // Hidden Form Submission Fallback (completely circumvents CORS, adblockers, and browser fetch restrictions)
+  function closeReflection() {
+    byId('reflection-modal').classList.add('hidden');
+    byId('reflection-modal').classList.remove('flex');
+    byId('review-btn')?.focus({preventScroll:true});
+  }
+
   function sendViaHiddenForm(url, payload) {
     let iframe = document.getElementById('gas-submission-iframe');
     if (!iframe) {
@@ -1854,26 +1826,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    isSubmitting = true;
-    const submitBtn = document.getElementById('submit-btn') || document.getElementById('module-g-submit-btn');
-    const origHtml = submitBtn ? submitBtn.innerHTML : '';
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Submitting...';
+    const key = answerKey();
+    if (sentResponse?.key === key) {
+      openReflectionModal();
+      return;
     }
-
-    let tokenEl = document.getElementById('modal-crypto-token');
-    let token = tokenEl ? tokenEl.textContent.trim() : '';
-    if (!token || token === 'VU-7a8b9c0d') {
-      token = 'VU-' + Array.from(crypto.getRandomValues(new Uint8Array(8)))
-        .map(b => b.toString(16).padStart(2, '0')).join('');
-      if (tokenEl) tokenEl.textContent = token;
-    }
-
+    const token = draftToken || researchToken();
     const payload = buildSubmissionPayload(token);
-
-    // Save local backup copy in localStorage
-    localStorage.setItem('vu_last_submitted_response', JSON.stringify(payload));
+    const json = snapshotJSON(token);
+    const buttons = [byId('module-g-submit-btn'), byId('modal-submit-btn')];
+    const labels = buttons.map(button => button.innerHTML);
+    isSubmitting = true;
+    buttons.forEach(button => {
+      button.disabled = true;
+      button.textContent = 'Sending…';
+    });
 
     const endpoint = (typeof GOOGLE_SHEET_URL !== 'undefined' && GOOGLE_SHEET_URL)
       ? GOOGLE_SHEET_URL
@@ -1925,22 +1892,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    hasSubmitted = true;
-    if (submitBtn) {
-      submitBtn.innerHTML = '<span class="material-symbols-outlined text-[17px] text-[#52B788]">verified</span> Submitted';
-      submitBtn.classList.remove('bg-[#2563EB]', 'bg-[#2D3A28]', 'bg-[#0F172A]');
-      submitBtn.classList.add('bg-emerald-900');
-    }
-
-    const floatingSubmit = document.getElementById('floating-submit-btn');
-    if (floatingSubmit) {
-      floatingSubmit.innerHTML = '<span class="material-symbols-outlined text-sm text-[#52B788]">verified</span> Submitted';
-      floatingSubmit.classList.add('bg-emerald-900');
-    }
-
-    showToast('✓ Questionnaire response successfully recorded in database!');
-    openReflectionModal(true);
     isSubmitting = false;
+    buttons.forEach((button, i) => {
+      button.disabled = false;
+      button.innerHTML = labels[i];
+    });
+    if (!delivered) {
+      showToast('Could not send your response. Please try again.');
+      return;
+    }
+    sentResponse = { key, token, json };
+    draftToken = '';
+    try {
+      localStorage.setItem('vu_last_submitted_response', JSON.stringify(payload));
+    } catch (_) { /* Storage can be unavailable in private browsing. */ }
+    if (answerKey() === key) openReflectionModal();
+    else showToast('Earlier answers sent. Your latest changes are a draft.');
   }
 
   function setupModal() {
@@ -1995,36 +1962,22 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    if (closeModal) closeModal.addEventListener('click', () => {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    closeModal.addEventListener('click', closeReflection);
+    byId('review-close').addEventListener('click', closeReflection);
+    byId('print-summary').addEventListener('click', () => window.print());
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeReflection();
     });
-
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }
-      });
-    }
-
-    // Copy Token Action
-    const copyBtn = document.getElementById('copy-token-btn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', () => {
-        const tokenText = document.getElementById('modal-crypto-token').textContent;
-        navigator.clipboard.writeText(tokenText).then(() => {
-          showToast('Research Hash Token copied to clipboard!');
-        });
-      });
-    }
-
-    // Export JSON Action
-    const exportBtn = document.getElementById('export-json-btn');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', exportResponsesAsJSON);
-    }
+    byId('copy-token-btn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(byId('modal-crypto-token').textContent);
+        showToast('Research token copied');
+      } catch (_) {
+        window.getSelection().selectAllChildren(byId('modal-crypto-token'));
+        showToast('Token selected. Use Copy to save it.');
+      }
+    });
+    byId('export-json-btn').addEventListener('click', exportResponsesAsJSON);
   }
 
   // 12. MSPSS Subscale Calculator
@@ -2043,15 +1996,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalMean = (Object.values(scores).reduce((a, b) => a + b, 0) / 12).toFixed(1);
 
     const mspssTotalEl = document.getElementById('modal-mspss-score');
-    if (mspssTotalEl) mspssTotalEl.textContent = `${totalMean} / 7.0`;
+    if (mspssTotalEl) mspssTotalEl.textContent = totalMean;
 
     const soEl = document.getElementById('modal-mspss-so');
     const famEl = document.getElementById('modal-mspss-fam');
     const friEl = document.getElementById('modal-mspss-fri');
 
-    if (soEl) soEl.textContent = `${soMean} / 7.0`;
-    if (famEl) famEl.textContent = `${famMean} / 7.0`;
-    if (friEl) friEl.textContent = `${friMean} / 7.0`;
+    if (soEl) soEl.textContent = soMean;
+    if (famEl) famEl.textContent = famMean;
+    if (friEl) friEl.textContent = friMean;
 
     const soBar = document.getElementById('modal-mspss-so-bar');
     const famBar = document.getElementById('modal-mspss-fam-bar');
@@ -2065,23 +2018,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 13. Export JSON Responses
-  function exportResponsesAsJSON() {
-    const payload = {
-      protocol: 'VU/ERC/2026/042',
-      institution: 'Varendra University, CIR',
-      timestamp: new Date().toISOString(),
-      phq9Scores: state.phq9Scores,
-      likertScores: state.likertScores,
-      inputs: state.inputs,
-      totalAnswered: state.answeredQuestions.size
-    };
+  function snapshotJSON(token) {
+    return JSON.stringify({
+      protocol: 'VU/ERC/2026/042', institution: 'Varendra University, CIR',
+      timestamp: new Date().toISOString(), Anonymous_Token: token,
+      phq9Scores: state.phq9Scores, likertScores: state.likertScores, inputs: state.inputs,
+      totalAnswered: TOTAL_CHECKPOINTS - getUnansweredCards().length
+    }, null, 2);
+  }
 
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload, null, 2));
-    const dlAnchor = document.createElement('a');
-    dlAnchor.setAttribute('href', dataStr);
-    dlAnchor.setAttribute('download', `VU_Research_Response_${Date.now()}.json`);
-    dlAnchor.click();
-    showToast('Downloaded response JSON file');
+  function exportResponsesAsJSON() {
+    const url = URL.createObjectURL(new Blob([reviewJSON], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `VU_Research_Response_${Date.now()}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   // 14. Toast Notification Utility (Wide & Mobile-Responsive)
@@ -2357,12 +2311,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Module G Submit button
-    const modGSubmitBtn = document.getElementById('module-g-submit-btn');
-    if (modGSubmitBtn) {
-      modGSubmitBtn.addEventListener('click', submitQuestionnaire);
-    }
-
     // Hero soundscape button
     const heroSoundBtn = document.getElementById('hero-soundscape-btn');
     if (heroSoundBtn) {
@@ -2375,24 +2323,42 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Informational Modals Nav Bindings
-    const modalMap = [
-      { btnId: 'nav-about-btn', modalId: 'about-modal' },
-      { btnId: 'nav-privacy-btn', modalId: 'privacy-modal' },
-      { btnId: 'nav-resources-btn', modalId: 'resources-modal' },
-      { btnId: 'nav-contact-btn', modalId: 'contact-modal' },
-      { btnId: 'modal-self-help-btn', modalId: 'resources-modal' },
-      { btnId: 'modal-campus-btn', modalId: 'resources-modal' }
-    ];
-
-    modalMap.forEach(({ btnId, modalId }) => {
-      const btn = document.getElementById(btnId);
-      const modal = document.getElementById(modalId);
-      if (btn && modal) {
-        btn.addEventListener('click', () => {
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-        });
+    // Footer and review share a single informational dialog layer.
+    let infoDialog, opener;
+    function closeInfo() {
+      infoDialog.classList.replace('flex', 'hidden');
+      infoDialog = null;
+      opener.focus({preventScroll:true});
+    }
+    byId('modal-self-help-btn').dataset.openDialog = 'resources-modal';
+    byId('modal-campus-btn').dataset.openDialog = 'resources-modal';
+    document.querySelectorAll('[data-open-dialog]').forEach(button => {
+      button.addEventListener('click', () => {
+        opener = button;
+        infoDialog = byId(button.dataset.openDialog);
+        infoDialog.classList.replace('hidden', 'flex');
+        infoDialog.setAttribute('role', 'dialog');
+        infoDialog.setAttribute('aria-modal', 'true');
+        infoDialog.setAttribute('aria-label', infoDialog.querySelector('h3').textContent);
+        infoDialog.firstElementChild.scrollTop = 0;
+        infoDialog.querySelector('button').focus({preventScroll:true});
+        if (button.id === 'modal-campus-btn') infoDialog.firstElementChild.scrollTop = infoDialog.firstElementChild.scrollHeight;
+      });
+    });
+    document.addEventListener('click', event => {
+      if (infoDialog && (event.target === infoDialog || event.target.closest('[data-close-dialog]'))) closeInfo();
+    });
+    document.addEventListener('keydown', event => {
+      const dialog = infoDialog || byId('reflection-modal');
+      if (dialog.classList.contains('hidden')) return;
+      if (event.key === 'Escape') infoDialog ? closeInfo() : closeReflection();
+      if (event.key !== 'Tab') return;
+      const controls = Array.from(dialog.querySelectorAll('button:enabled, a[href], summary, [tabindex="0"]'))
+        .filter(el => el.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     });
 

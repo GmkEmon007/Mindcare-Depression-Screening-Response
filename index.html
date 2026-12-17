@@ -57,7 +57,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=3.6.3">
+  <link rel="stylesheet" href="style.css?v=3.7.1">
 </head>
 
 <body class="text-[#152418] antialiased selection:bg-[#EAF2EC] selection:text-[#152418] min-h-screen relative flex flex-col items-center">
@@ -95,7 +95,7 @@
       </div>
 
       <!-- Desktop / Tablet Stations (>= md): 7 Compact Waypoint Buttons -->
-      <div class="hidden md:flex items-center justify-end gap-1.5 shrink-0 ml-auto overflow-x-auto no-scrollbar">
+      <div class="survey-links hidden md:flex items-center ml-auto">
         <a href="#module-a" data-module="a"
           class="waypoint-link pebble-btn flex items-center gap-1.5 px-3 h-[32px] rounded-full text-xs font-semibold state-active whitespace-nowrap transition-all duration-200">
           <span class="module-letter-badge w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold">A</span>
@@ -2325,7 +2325,7 @@
             </span>
             <ul class="space-y-2.5 text-xs">
               <li>
-                <button type="button" onclick="document.getElementById('about-modal').classList.remove('hidden')"
+                <button type="button" data-open-dialog="about-modal"
                   class="flex items-center gap-2.5 text-[#3A4F3F] hover:text-[#2D6A4F] transition-colors group">
                   <span class="w-7 h-7 rounded-lg bg-[#F8FAF7] border border-[#E2E8DF] flex items-center justify-center text-[#2D6A4F] group-hover:border-[#2D6A4F] transition-colors shrink-0">
                     <span class="material-symbols-outlined text-[16px]">info</span>
@@ -2334,7 +2334,7 @@
                 </button>
               </li>
               <li>
-                <button type="button" onclick="document.getElementById('privacy-modal').classList.remove('hidden')"
+                <button type="button" data-open-dialog="privacy-modal"
                   class="flex items-center gap-2.5 text-[#3A4F3F] hover:text-[#2D6A4F] transition-colors group">
                   <span class="w-7 h-7 rounded-lg bg-[#F8FAF7] border border-[#E2E8DF] flex items-center justify-center text-[#2D6A4F] group-hover:border-[#2D6A4F] transition-colors shrink-0">
                     <span class="material-symbols-outlined text-[16px]">verified_user</span>
@@ -2343,7 +2343,7 @@
                 </button>
               </li>
               <li>
-                <button type="button" onclick="document.getElementById('contact-modal').classList.remove('hidden')"
+                <button type="button" data-open-dialog="contact-modal"
                   class="flex items-center gap-2.5 text-[#3A4F3F] hover:text-[#2D6A4F] transition-colors group">
                   <span class="w-7 h-7 rounded-lg bg-[#F8FAF7] border border-[#E2E8DF] flex items-center justify-center text-[#2D6A4F] group-hover:border-[#2D6A4F] transition-colors shrink-0">
                     <span class="material-symbols-outlined text-[16px]">mail</span>
@@ -2373,7 +2373,7 @@
               </div>
 
               <div class="pt-2 border-t border-[#E2E8DF]/70">
-                <button type="button" onclick="document.getElementById('resources-modal').classList.remove('hidden')"
+                <button type="button" data-open-dialog="resources-modal"
                   class="w-full py-2 px-3 rounded-xl bg-white border border-[#C8DCCF] hover:border-[#2D6A4F] text-[#2D6A4F] font-semibold text-xs text-center transition-all flex items-center justify-center gap-1.5 shadow-xs">
                   <span class="material-symbols-outlined text-sm">support_agent</span>
                   <span>View All Helplines</span>
@@ -2400,154 +2400,48 @@
   </div>
 
   <!-- ============================================== -->
-  <!-- FLOATING ZEN BOTTOM HUD (Unified Mobile & Desktop Controls) -->
-  <!-- ============================================== -->
-  
-
-  <!-- ============================================== -->
-  <!-- ENHANCED REVIEW & REFLECTION MODAL (Comprehensive Dashboard) -->
-  <!-- ============================================== -->
-    <!-- ============================================== -->
-  <!-- SCREEN 3: MINDCARE THANK YOU & SUPPORT DASHBOARD -->
-  <!-- ============================================== -->
-  <div id="reflection-modal"
-    class="fixed inset-0 z-50 bg-[#152418]/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 no-print transition-all duration-300"
+  <div id="reflection-modal" class="fixed inset-0 z-50 hidden items-center justify-center"
     role="dialog" aria-modal="true" aria-labelledby="modal-title">
-
-    <!-- Modal Backdrop -->
-    <div id="modal-backdrop" class="absolute inset-0"></div>
-
-    <!-- Modal Content Box -->
-    <div
-      class="relative z-10 bg-[#FFFFFF] rounded-[32px] sm:rounded-[36px] max-w-2xl w-full p-6 sm:p-8 md:p-10 border border-[#E2E8DF] shadow-2xl space-y-6 animate-scale-up max-h-[90vh] overflow-y-auto">
-
-      <!-- Top MindCare Header & Close -->
-      <div class="flex items-center justify-between border-b border-[#E2E8DF]/80 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-[#F8FAF7] border border-[#C8DCCF] flex items-center justify-center text-[#2D6A4F]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C11.5 4 9.5 7.5 7 9C4.5 10.5 2 11 2 12C2 15 5 18 12 21C19 18 22 15 22 12C22 11 19.5 10.5 17 9C14.5 7.5 12.5 4 12 2M12 5.5C13.5 7.8 15.5 10 18.5 11.2C19.5 11.6 20 12.2 20 12.5C19.5 14.5 16.5 16.8 12 19C7.5 16.8 4.5 14.5 4 12.5C4 12.2 4.5 11.6 5.5 11.2C8.5 10 10.5 7.8 12 5.5Z"/>
-            </svg>
-          </div>
-          <span class="text-xs font-bold text-[#152418]">MindCare • Research Support</span>
-        </div>
-        <button type="button" id="close-modal" aria-label="Close modal"
-          class="w-8 h-8 rounded-full bg-[#F8FAF7] flex items-center justify-center text-[#6B8070] hover:bg-[#F8FAF7] transition-all">
-          <span class="material-symbols-outlined text-base">close</span>
-        </button>
+    <div class="reflection-panel">
+      <div class="reflection-brand">
+        <span>MindCare <span>• Research Support</span></span>
+        <button type="button" id="close-modal" aria-label="Close review">×</button>
       </div>
-      <!-- Modal Header: Text "Thank you" (Clean Academic Sanctuary Typography) -->
-      <div class="text-center pt-2 pb-1 space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF2EC] text-[#2D6A4F] text-[11px] font-bold tracking-wide uppercase">
-          <span class="material-symbols-outlined text-[15px]">verified</span>
-          <span>Evaluation &amp; Reflection Summary</span>
-        </div>
-        <h2 id="modal-title" class="text-3xl sm:text-4xl md:text-[38px] font-serif font-normal text-[#152418] tracking-tight">
-          Thank you
-        </h2>
-        <p id="modal-subtitle-text" class="font-bengali text-xs sm:text-sm text-[#3A4F3F] max-w-lg mx-auto leading-relaxed">
-          আপনার মূল্যবান মতামতের জন্য আন্তরিক ধন্যবাদ। নিচে আপনার মানসিক সুস্থতার প্রতিফলন ও ক্লিনিক্যাল স্কোর পর্যবেক্ষণ দেওয়া হলো।
-        </p>
-        <p class="text-[11px] sm:text-xs text-[#6B8070] max-w-md mx-auto">
-          Confidential Research Participation • CIR Protocol #VU/ERC/2026/042
-        </p>
+      <div class="reflection-heading">
+        <span>Evaluation summary</span>
+        <h2 id="modal-title">Review &amp; Reflection</h2>
+        <p id="modal-subtitle-text" lang="bn" class="font-bengali"></p>
+        <small>Confidential research participation · CIR Protocol #VU/ERC/2026/042</small>
       </div>
-
-      <!-- Real-Time Submission Status Card -->
-      <div id="modal-submission-banner" class="rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 text-xs border border-[#C8DCCF] bg-[#EAF2EC] transition-all">
-        <!-- Populated dynamically by openReflectionModal -->
+      <div id="modal-submission-banner" role="status">
+        <strong id="review-status"></strong><span id="review-count"></span>
       </div>
-
-      <!-- Prominent Score Cards: PHQ-9 & MSPSS (Front & Center) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- PHQ-9 Depression Index Card -->
-        <div class="bg-gradient-to-b from-[#FFFFFF] to-[#F8FAF7] p-5 rounded-2xl border border-[#C8DCCF] shadow-xs space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-xl bg-[#EAF2EC] text-[#2D6A4F] flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-lg">psychology</span>
-              </div>
-              <div>
-                <span class="text-[10px] uppercase tracking-wider font-bold text-[#2D6A4F] block">CLINICAL INDEX</span>
-                <h4 class="text-sm font-bold text-[#152418]">PHQ-9 Depression Score</h4>
-              </div>
-            </div>
-            <span class="text-[11px] font-medium text-[#6B8070] bg-white px-2 py-0.5 rounded-full border border-[#E2E8DF]">Max 27</span>
+      <div class="score-grid">
+        <article>
+          <h3><span class="material-symbols-outlined" aria-hidden="true">psychology</span>PHQ-9 Depression Score</h3>
+          <div class="review-number"><strong id="modal-phq-score"></strong> / 27</div>
+          <p id="modal-phq-severity"></p>
+          <div class="score-track"><div id="modal-phq-bar"></div></div>
+          <div class="score-axis"><span>0</span><span>27</span></div>
+        </article>
+        <article>
+          <h3><span class="material-symbols-outlined" aria-hidden="true">groups</span>MSPSS Social Support</h3>
+          <div class="review-number"><strong id="modal-mspss-score"></strong> / 7</div>
+          <div class="support-line"><span>Significant other <small lang="bn">বিশেষ সঙ্গী</small></span>
+            <div class="score-track"><div id="modal-mspss-so-bar"></div></div>
+            <strong id="modal-mspss-so"></strong>
           </div>
-
-          <div class="flex items-baseline justify-between pt-1">
-            <span id="modal-phq-score" class="text-3xl sm:text-4xl font-serif font-bold text-[#152418]">0 / 27</span>
-            <div id="modal-phq-severity" class="px-3 py-1 rounded-full text-xs font-bold bg-[#EAF2EC] text-[#2D6A4F] border border-[#C8DCCF]">
-              Minimal (নগণ্য)
-            </div>
+          <div class="support-line"><span>Family <small lang="bn">পরিবার</small></span>
+            <div class="score-track"><div id="modal-mspss-fam-bar"></div></div>
+            <strong id="modal-mspss-fam"></strong>
           </div>
-
-          <div class="space-y-1.5 pt-1">
-            <div class="w-full h-2 rounded-full bg-[#E2E8DF] overflow-hidden">
-              <div id="modal-phq-bar" class="h-full severity-bar rounded-full bg-[#2D6A4F] transition-all duration-500" style="width: 0%;"></div>
-            </div>
-            <div class="flex justify-between text-[10px] text-[#6B8070] pt-0.5 font-medium">
-              <span>0 Minimal</span>
-              <span>5 Mild</span>
-              <span>10 Mod</span>
-              <span>15 Mod.Severe</span>
-              <span>20+ Severe</span>
-            </div>
+          <div class="support-line"><span>Friends <small lang="bn">বন্ধু-বান্ধব</small></span>
+            <div class="score-track"><div id="modal-mspss-fri-bar"></div></div>
+            <strong id="modal-mspss-fri"></strong>
           </div>
-        </div>
-
-        <!-- MSPSS Social Support Scale Card -->
-        <div class="bg-gradient-to-b from-[#FFFFFF] to-[#F8FAF7] p-5 rounded-2xl border border-[#C8DCCF] shadow-xs space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-xl bg-[#EAF2EC] text-[#2D6A4F] flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-lg">diversity_1</span>
-              </div>
-              <div>
-                <span class="text-[10px] uppercase tracking-wider font-bold text-[#2D6A4F] block">SOCIAL SCALE</span>
-                <h4 class="text-sm font-bold text-[#152418]">MSPSS Social Support</h4>
-              </div>
-            </div>
-            <span class="text-[11px] font-medium text-[#6B8070] bg-white px-2 py-0.5 rounded-full border border-[#E2E8DF]">Scale 1–7</span>
-          </div>
-
-          <div class="flex items-baseline justify-between pt-1">
-            <span id="modal-mspss-score" class="text-3xl sm:text-4xl font-serif font-bold text-[#152418]">0.0 / 7.0</span>
-            <span class="text-xs font-semibold text-[#2D6A4F] px-2.5 py-0.5 rounded-full bg-[#EAF2EC]">Support Index</span>
-          </div>
-
-          <div class="space-y-2 text-[11px] pt-1">
-            <div>
-              <div class="flex items-center justify-between text-[#3A4F3F] mb-1">
-                <span>Significant Other (বিশেষ সঙ্গী):</span>
-                <span id="modal-mspss-so" class="font-bold text-[#152418]">-</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-[#E2E8DF] overflow-hidden">
-                <div id="modal-mspss-so-bar" class="h-full rounded-full bg-[#2D6A4F] transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex items-center justify-between text-[#3A4F3F] mb-1">
-                <span>Family (পরিবার):</span>
-                <span id="modal-mspss-fam" class="font-bold text-[#152418]">-</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-[#E2E8DF] overflow-hidden">
-                <div id="modal-mspss-fam-bar" class="h-full rounded-full bg-[#2D6A4F] transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex items-center justify-between text-[#3A4F3F] mb-1">
-                <span>Friends (বন্ধু-বান্ধব):</span>
-                <span id="modal-mspss-fri" class="font-bold text-[#152418]">-</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-[#E2E8DF] overflow-hidden">
-                <div id="modal-mspss-fri-bar" class="h-full rounded-full bg-[#2D6A4F] transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+        </article>
       </div>
-
+      <p class="review-caption">Screening scores are not a diagnosis.</p>
       <!-- Anonymous Research Token Card -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-[#F8FAF7] border border-[#C8DCCF] text-xs">
         <div class="flex items-center gap-2.5">
@@ -2555,8 +2449,8 @@
             <span class="material-symbols-outlined text-lg">fingerprint</span>
           </div>
           <div>
-            <span class="text-[#6B8070] block text-[11px]">Anonymous Cryptographic Token (গোপনীয় রিসার্চ টোকেন):</span>
-            <code id="modal-crypto-token" class="font-mono font-bold text-sm text-[#152418]">VU-7a8b9c0d</code>
+            <span class="text-[#6B8070] block text-[11px]">Anonymous research token (গোপনীয় রিসার্চ টোকেন):</span>
+            <code id="modal-crypto-token" class="font-mono font-bold text-sm text-[#152418]">—</code>
           </div>
         </div>
         <button type="button" id="copy-token-btn"
@@ -2567,7 +2461,7 @@
       </div>
 
       <!-- 3 Resource Cards (Helpline, Self-Help, On Campus) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="review-support grid grid-cols-1 sm:grid-cols-3 gap-3">
         <!-- 1. Helpline -->
         <a href="tel:16363"
           class="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E2E8DF] hover:border-[#2D6A4F] shadow-xs hover:shadow-md transition-all group">
@@ -2612,43 +2506,22 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-[#E2E8DF]">
-        <div class="flex items-center gap-2">
-          <button type="button" id="export-json-btn"
-            class="px-4 py-2.5 rounded-full bg-[#FFFFFF] border border-[#E2E8DF] text-xs font-bold text-[#152418] hover:bg-[#F8FAF7] flex items-center gap-1.5 transition-all active:scale-95">
-            <span class="material-symbols-outlined text-sm">download</span>
-            Export JSON
-          </button>
-          <button type="button" onclick="window.print()"
-            class="px-4 py-2.5 rounded-full bg-[#FFFFFF] border border-[#E2E8DF] text-xs font-bold text-[#152418] hover:bg-[#F8FAF7] flex items-center gap-1.5 transition-all active:scale-95">
-            <span class="material-symbols-outlined text-sm">print</span>
-            Print Summary
-          </button>
-        </div>
-        <div class="flex items-center gap-2 justify-end">
-          <button type="button" id="modal-submit-btn"
-            class="px-5 py-2.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:shadow-lg transition-all active:scale-95">
-            <span class="material-symbols-outlined text-[17px] text-emerald-300">send</span>
-            <span id="modal-submit-btn-text">Submit to Google Sheets</span>
-          </button>
-          <button type="button" onclick="document.getElementById('reflection-modal').classList.add('hidden')"
-            class="px-6 py-2.5 rounded-full bg-[#152418] hover:bg-[#1B2B1C] text-white text-xs font-bold shadow-md transition-all active:scale-95">
-            Done &amp; Close
-          </button>
-        </div>
+      <details id="review-json">
+        <summary>Preview &amp; export JSON</summary>
+        <pre id="json-preview" tabindex="0" aria-label="Response JSON"></pre>
+        <button type="button" id="export-json-btn">Download JSON</button>
+      </details>
+      <div class="review-actions">
+        <button type="button" id="print-summary">Print Summary</button>
+        <button type="button" id="modal-submit-btn">Submit</button>
+        <button type="button" id="review-close">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- ============================================== -->
-  <!-- MOBILE MODULE DIRECTORY DRAWER (inside ▦) -->
-  <!-- ============================================== -->
-  
-
   <!-- External Script -->
   <!-- Main Application Script -->
-  <script src="script.js?v=3.6.3"></script>
+  <script src="script.js?v=3.7.1"></script>
 
   <!-- About Modal -->
   <div id="about-modal" class="fixed inset-0 z-50 bg-[#152418]/60 backdrop-blur-xs hidden items-center justify-center p-4">
@@ -2658,7 +2531,7 @@
           <span class="material-symbols-outlined text-[#2D6A4F]">school</span>
           <h3 class="text-base font-bold text-[#152418]">About MindCare Study</h3>
         </div>
-        <button type="button" onclick="document.getElementById('about-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
+        <button type="button" data-close-dialog class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-[#3A4F3F] leading-relaxed">
         <strong>MindCare</strong> is an academic undergraduate research project conducted at Varendra University (VU), under ethical clearance reference <strong>VU/ERC/2026/042</strong>.
@@ -2667,7 +2540,7 @@
         The objective of this research is to investigate explainable, context-aware machine learning models for early detection of student distress, assessing the interaction between academic pressure, social support, and sleep patterns.
       </p>
       <div class="pt-2 flex justify-end">
-        <button type="button" onclick="document.getElementById('about-modal').classList.add('hidden')" class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Close</button>
+        <button type="button" data-close-dialog class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Close</button>
       </div>
     </div>
   </div>
@@ -2680,15 +2553,15 @@
           <span class="material-symbols-outlined text-[#2D6A4F]">verified_user</span>
           <h3 class="text-base font-bold text-[#152418]">Privacy &amp; Data Ethics</h3>
         </div>
-        <button type="button" onclick="document.getElementById('privacy-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
+        <button type="button" data-close-dialog class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
       </div>
       <div class="space-y-2 text-xs sm:text-sm text-[#3A4F3F] leading-relaxed">
         <p><strong>1. Strict Anonymity:</strong> We do NOT collect your name, roll number, email address, phone number, or IP address.</p>
-        <p><strong>2. Cryptographic Token:</strong> A random one-way anonymous hash (e.g. <code>VU-7a8b9c0d</code>) is generated locally in your browser.</p>
+        <p><strong>2. Cryptographic Token:</strong> A random one-way anonymous hash (e.g. <code>—</code>) is generated locally in your browser.</p>
         <p><strong>3. Non-Diagnostic Disclaimer:</strong> This screening tool is purely for academic research and cannot replace professional psychiatric evaluation.</p>
       </div>
       <div class="pt-2 flex justify-end">
-        <button type="button" onclick="document.getElementById('privacy-modal').classList.add('hidden')" class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Understood</button>
+        <button type="button" data-close-dialog class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Understood</button>
       </div>
     </div>
   </div>
@@ -2701,7 +2574,7 @@
           <span class="material-symbols-outlined text-[#2D6A4F]">support_agent</span>
           <h3 class="text-base font-bold text-[#152418]">Support &amp; Helplines</h3>
         </div>
-        <button type="button" onclick="document.getElementById('resources-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
+        <button type="button" data-close-dialog class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
       </div>
       <div class="space-y-3 text-xs sm:text-sm">
         <div class="p-3 rounded-2xl bg-[#F8FAF7] border border-[#C8DCCF]">
@@ -2720,7 +2593,7 @@
         </div>
       </div>
       <div class="pt-2 flex justify-end">
-        <button type="button" onclick="document.getElementById('resources-modal').classList.add('hidden')" class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Close</button>
+        <button type="button" data-close-dialog class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Close</button>
       </div>
     </div>
   </div>
@@ -2733,7 +2606,7 @@
           <span class="material-symbols-outlined text-[#2D6A4F]">mail</span>
           <h3 class="text-base font-bold text-[#152418]">Contact Research Team</h3>
         </div>
-        <button type="button" onclick="document.getElementById('contact-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
+        <button type="button" data-close-dialog class="w-8 h-8 rounded-full bg-[#F8FAF7] text-[#152418] flex items-center justify-center">✕</button>
       </div>
       <div class="space-y-2 text-xs sm:text-sm text-[#3A4F3F] leading-relaxed">
         <p><strong>Department of Computer Science &amp; Engineering</strong><br>Varendra University, Rajshahi 6204, Bangladesh</p>
@@ -2741,7 +2614,7 @@
         <p>For research inquiries, dataset verification, or technical feedback, please contact the CIR Research Coordinator at <code>cir@vu.edu.bd</code>.</p>
       </div>
       <div class="pt-2 flex justify-end">
-        <button type="button" onclick="document.getElementById('contact-modal').classList.add('hidden')" class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Close</button>
+        <button type="button" data-close-dialog class="px-5 py-2 rounded-full bg-[#152418] text-white text-xs font-bold">Close</button>
       </div>
     </div>
   </div>
