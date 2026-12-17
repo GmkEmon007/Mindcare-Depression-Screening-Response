@@ -716,42 +716,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileProgress = document.getElementById('mobile-progress-badge');
     if (mobileProgress) mobileProgress.textContent = `${pct}%`;
 
-    // Floating Chatbot Progress Tracker (Bottom-Right) - Pure Percentage & Micro-Feedback
-    const chatbotPctText = document.getElementById('chatbot-percentage-text');
-    const chatbotCircle = document.getElementById('chatbot-progress-circle');
-    const chatbotCount = document.getElementById('chatbot-answered-count');
-    const chatbotBtn = document.getElementById('chatbot-progress-btn');
-    const chatbotPulseDot = document.getElementById('chatbot-pulse-dot');
-
-    if (chatbotPctText) {
-      chatbotPctText.textContent = `${pct}%`;
-    }
-    if (chatbotCount) {
-      chatbotCount.textContent = answeredCount;
-    }
-    if (chatbotCircle) {
-      const circumference = 125.66; // 2 * PI * 20
-      const offset = circumference - (circumference * pct) / 100;
-      chatbotCircle.style.strokeDashoffset = Math.max(0, offset);
-    }
-    if (chatbotBtn) {
-      chatbotBtn.setAttribute('aria-label', `Survey Progress: ${pct}% completed (${answeredCount} of ${TOTAL_CHECKPOINTS} answered). Click to jump to next question.`);
-      chatbotBtn.setAttribute('title', `Survey Progress: ${pct}% completed (${answeredCount} of ${TOTAL_CHECKPOINTS} answered). Click to jump to next question.`);
-      if (pct === 100) {
-        chatbotBtn.classList.add('chatbot-completed', 'border-emerald-400');
-        if (chatbotCircle) chatbotCircle.setAttribute('stroke', '#4ADE80');
-        if (chatbotPulseDot) {
-          chatbotPulseDot.className = 'absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 text-[#0E1A11] rounded-full border-2 border-[#152418] flex items-center justify-center shadow-xs text-[10px] font-black leading-none';
-          chatbotPulseDot.innerHTML = '✓';
-        }
-      } else {
-        chatbotBtn.classList.remove('chatbot-completed', 'border-emerald-400');
-        if (chatbotCircle) chatbotCircle.setAttribute('stroke', '#52B788');
-        if (chatbotPulseDot) {
-          chatbotPulseDot.className = 'absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#152418] flex items-center justify-center shadow-xs';
-          chatbotPulseDot.innerHTML = '<span class="w-1.5 h-1.5 bg-white rounded-full"></span>';
-        }
-      }
+    const tracker = document.getElementById('study-progress');
+    if (tracker) {
+      document.getElementById('study-count').textContent = answeredCount;
+      const action = answeredCount === TOTAL_CHECKPOINTS
+        ? 'Go to the submit button.'
+        : 'Go to the first unanswered question.';
+      tracker.title = `${answeredCount} of ${TOTAL_CHECKPOINTS} answered. ${action}`;
+      tracker.setAttribute('aria-label', tracker.title);
     }
 
     // Update subfield inline completion feedback badges (E3 & E8)
@@ -2600,12 +2572,12 @@ document.addEventListener('DOMContentLoaded', () => {
     goToStep(0, false);
   }
 
-  // 8. Chatbot Floating Progress Button Controller (Bottom-Right)
-  function setupChatbotTracker() {
-    const chatbotBtn = document.getElementById('chatbot-progress-btn');
-    if (!chatbotBtn) return;
+  // Jump from the progress cards to the first missing answer or submission.
+  function setupStudyProgress() {
+    const progressButton = document.getElementById('study-progress');
+    if (!progressButton) return;
 
-    chatbotBtn.addEventListener('click', () => {
+    progressButton.addEventListener('click', () => {
       const allCards = Array.from(document.querySelectorAll('.question-card'));
       const unansweredCard = allCards.find(card => !isCardAnswered(card));
 
@@ -2674,6 +2646,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupScrollSpy();
   setupModal();
   setupMobileDrawer();
-  setupChatbotTracker();
+  setupStudyProgress();
   updateSubfieldFeedback();
 });

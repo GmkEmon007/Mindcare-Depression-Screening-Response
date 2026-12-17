@@ -814,38 +814,70 @@ header#hero-banner .w-9 {
 }
 
 /* ==========================================================================
-   Floating Chatbot Progress Tracker & Micro-Physics
+   Survey progress: two offset sheets behind the live count.
    ========================================================================== */
-#floating-chatbot-tracker button {
-  background: #1C3322 !important;
-  box-shadow: 0 8px 26px rgba(14, 26, 17, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.22) !important;
-  border: 2px solid rgba(82, 183, 136, 0.5) !important;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.25s ease !important;
+#study-progress {
+  position: fixed;
+  z-index: 40;
+  right: calc(28px + env(safe-area-inset-right, 0px));
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: 6.6em;
+  height: 3.85em;
+  font-size: 17px;
+  color: #133b2c;
+  user-select: none;
+  touch-action: manipulation;
 }
-
-#floating-chatbot-tracker button:hover {
-  transform: translateY(-2px) scale(1.06);
-  box-shadow: 0 14px 34px rgba(45, 106, 79, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.35) !important;
-  border-color: rgba(82, 183, 136, 0.85) !important;
+#study-progress::before, #study-progress::after, .study-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  border: 1px solid #fff8;
+  box-shadow: 0 2px 4px #35260f33;
 }
-
-#floating-chatbot-tracker button:active {
-  transform: scale(0.92);
+#study-progress::before {
+  content: "";
+  background: #a4af7d;
+  transform: translate(-3%, 4%) rotate(4deg);
 }
-
-#chatbot-percentage-text {
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(82, 183, 136, 0.4);
-  font-feature-settings: "tnum";
-  font-variant-numeric: tabular-nums;
+#study-progress::after {
+  content: "";
+  background: #c0dbb9;
+  transform: translate(-3%, -9%) rotate(-7deg);
 }
-
-#chatbot-progress-circle {
-  filter: drop-shadow(0 0 3px rgba(82, 183, 136, 0.5));
+.study-sheet {
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .35em;
+  padding-top: .72em;
+  font-family: Fraunces, Georgia, serif;
+  font-style: italic;
+  line-height: 1;
+  background: linear-gradient(135deg, #fff5e3, #f5e8d2);
+  box-shadow: 0 1px 2px #46301133, 0 5px 9px #392a1840;
+  transform: rotate(-3deg);
 }
-
-
-.chatbot-completed {
-  border-color: #52B788 !important;
+.study-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h90v90H0z'/%3E%3C/svg%3E");
+}
+#study-count { font-size: 2.3em; letter-spacing: -.06em; font-weight: 450; }
+.study-total { font-size: .86em; white-space: nowrap; }
+.study-sheet svg { position: absolute; top: .28em; right: .32em; width: .85em; }
+#study-progress:focus-visible { outline: 3px solid #225b42; outline-offset: 10px; }
+#study-progress:active .study-sheet { transform: translateY(2px) rotate(-2deg); }
+@media (max-width: 640px) {
+  #study-progress {
+    font-size: 14px;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(17px + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(input[type="number"]:focus, input[type="text"]:focus, textarea:focus) #study-progress { visibility: hidden; }
 }
 
 /* Card Auto-Advance Subtle Focus Highlight */
